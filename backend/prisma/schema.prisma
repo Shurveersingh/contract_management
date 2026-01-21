@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Blueprint {
+  id        String           @id @default(uuid())
+  name      String
+  createdAt DateTime         @default(now())
+  fields    BlueprintField[]
+  contracts Contract[]
+}
+
+model BlueprintField {
+  id          String    @id @default(uuid())
+  blueprintId String
+  blueprint   Blueprint @relation(fields: [blueprintId], references: [id])
+  type        String    // TEXT, DATE, SIGNATURE, CHECKBOX
+  label       String
+  position    String?    // JSON string for position or just ordering
+}
+
+model Contract {
+  id          String          @id @default(uuid())
+  name        String
+  blueprintId String
+  blueprint   Blueprint       @relation(fields: [blueprintId], references: [id])
+  status      String          @default("CREATED") // CREATED, APPROVED, SENT, SIGNED, LOCKED, REVOKED
+  createdAt   DateTime        @default(now())
+  fields      ContractField[]
+}
+
+model ContractField {
+  id         String   @id @default(uuid())
+  contractId String
+  contract   Contract @relation(fields: [contractId], references: [id])
+  label      String
+  type       String
+  value      String   // Storing all values as string for simplicity
+}
